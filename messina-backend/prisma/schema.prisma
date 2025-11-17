@@ -1,0 +1,130 @@
+// prisma/schema.prisma
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// =========== MODELOS ===========
+
+// 1) USUARIOS
+model Usuarios {
+  id_usuario  Int    @id @default(autoincrement())
+  Nombre      String @db.VarChar(50)
+  Apellido    String @db.VarChar(50)
+  Email       String @unique @db.VarChar(100)
+  Telefono    String? @db.VarChar(20)
+  Direccion   String? @db.VarChar(100)
+  Contrasenia String @db.VarChar(100)
+
+  @@map("Usuarios")
+}
+
+// 2) CATEGORIA_PRODUCTOS
+model Categoria_productos {
+  id_categoria     Int        @id @default(autoincrement())
+  Nombre_categoria String     @db.VarChar(50)
+
+  productos Productos[]
+
+  @@map("Categoria_productos")
+}
+
+// 3) STOCK_PRODUCTOS
+model Stock_productos {
+  id_stock          Int         @id @default(autoincrement())
+  Cantidad_producto Int         @default(0)
+
+  productos Productos[]
+
+  @@map("Stock_productos")
+}
+
+// 4) PRODUCTOS
+model Productos {
+  id_producto     Int      @id @default(autoincrement())
+  Nombre_producto String   @db.VarChar(100)
+  Descripcion     String?  @db.Text
+  Marca           String?  @db.VarChar(50)
+  Modelo          String?  @db.VarChar(50)
+  Imagen          String?  @db.VarChar(255)
+  N_serie         String?  @db.VarChar(50)
+  Estado          Boolean  @default(true)
+  Precio          Decimal  @db.Decimal(10, 2)
+
+  id_categoria Int? 
+  id_stock     Int?
+
+  categoria Categoria_productos? @relation(fields: [id_categoria], references: [id_categoria])
+  stock     Stock_productos?     @relation(fields: [id_stock], references: [id_stock])
+
+  @@map("Productos")
+}
+
+
+// ========== SUCURSALES ==========
+model Sucursales {
+  id_sucursal Int    @id @default(autoincrement())
+  Nombre      String @db.VarChar(100)
+  Direccion   String? @db.VarChar(150)
+
+  ordenes OrdenServicio[]
+
+  @@map("Sucursales")
+}
+
+// ========== ORDENES DE SERVICIO TÉCNICO ==========
+model OrdenServicio {
+  id_orden             Int      @id @default(autoincrement())
+  codigo               String   @unique @db.VarChar(20)   // ej: ST-0001
+  fechaIngreso         DateTime @default(now())
+  fechaEntregaEstimada DateTime?
+  fechaEntregaReal     DateTime?
+
+  clienteNombre   String   @db.VarChar(100)
+  clienteTelefono String?  @db.VarChar(30)
+  clienteEmail    String?  @db.VarChar(100)
+
+  equipoTipo  String?  @db.VarChar(100) // Ej: "Impresora fiscal", "Balanza"
+  marca       String?  @db.VarChar(50)
+  modelo      String?  @db.VarChar(50)
+  n_serie     String?  @db.VarChar(50)
+
+  fallaReportada String? @db.Text
+  diagnostico    String? @db.Text
+  trabajoRealizado String? @db.Text
+
+  presupuestoMonto Decimal? @db.Decimal(10, 2)
+  presupuestoAprobado Boolean? @default(false)
+
+   presupuestoDetalle Json?
+
+  estado    String  @default("Recibido") @db.VarChar(30)
+  prioridad String? @db.VarChar(20)
+
+  sucursalId Int?
+  sucursal   Sucursales? @relation(fields: [sucursalId], references: [id_sucursal])
+
+  comentarios OrdenComentario[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("OrdenServicio")
+}
+
+// ========== COMENTARIOS / HISTORIAL ==========
+model OrdenComentario {
+  id_comentario Int      @id @default(autoincrement())
+  id_orden      Int
+  texto         String   @db.Text
+  creadoPor     String?  @db.VarChar(100)
+  creadoEn      DateTime @default(now())
+
+  orden OrdenServicio @relation(fields: [id_orden], references: [id_orden])
+
+  @@map("OrdenComentario")
+}
