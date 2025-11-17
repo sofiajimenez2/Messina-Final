@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@layer components {
+  .card { @apply rounded-2xl border-2 border-[#A9ABAE] bg-white shadow-sm; }
+  .input { @apply rounded-xl border-2 border-[#A9ABAE] bg-white px-3 py-2 text-sm text-[#201E1E] placeholder:text-[#4E5A62] focus:outline-none focus:ring-2 focus:ring-[#005598]/30; }
+  .btn-primary { @apply inline-flex items-center gap-2 rounded-xl border-2 border-[#005598] bg-[#005598] text-white px-3 py-2 text-sm; }
+}
+
+
+:root{
+  --surface:#0B1F39;
+  --primary:#2F7FD6;
+  --borderc:rgba(255,255,255,.10);
+  --textc:rgba(255,255,255,.92);
+  --mutedc:rgba(255,255,255,.65);
+}
+
+/* opcional: modo claro */
+@media (prefers-color-scheme: light){
+  :root{
+    --surface:#F1F5F9;
+    --primary:#005598;
+    --borderc:#A9ABAE;
+    --textc:#201E1E;
+    --mutedc:#4E5A62;
+  }
+}
+
+/* Fondo con gradiente sutil (como el dashboard) */
+.body-dash {
+  background:
+    radial-gradient(1200px 600px at -10% -10%, #133057 0%, transparent 50%),
+    radial-gradient(800px 500px at 110% -10%, #0D2342 0%, transparent 45%),
+    radial-gradient(900px 600px at 50% 120%, #0B1F39 0%, transparent 55%),
+    linear-gradient(180deg, #0B2340, #06182B);
+}

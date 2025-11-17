@@ -1,0 +1,53 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "mysql"; url = env("DATABASE_URL") }
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  nombre    String
+  hash      String
+  rol       Rol      @default(EMPLEADO)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Rol { ADMIN EMPLEADO }
+
+model Sucursal {
+  id      Int    @id @default(autoincrement())
+  nombre  String
+  stocks  ArticuloSucursal[]
+}
+
+model Articulo {
+  id        Int      @id @default(autoincrement())
+  sku       String   @unique
+  nombre    String
+  categoria String?
+  precio    Decimal  @db.Decimal(10,2)
+  costo     Decimal  @db.Decimal(10,2)
+  stocks    ArticuloSucursal[]
+}
+
+model ArticuloSucursal {
+  id         Int      @id @default(autoincrement())
+  articuloId Int
+  sucursalId Int
+  stock      Int      @default(0)
+  articulo   Articulo @relation(fields: [articuloId], references: [id])
+  sucursal   Sucursal @relation(fields: [sucursalId], references: [id])
+  @@unique([articuloId, sucursalId])
+}
+
+model MovimientoStock {
+  id         Int       @id @default(autoincrement())
+  sku        String
+  sucursalId Int
+  tipo       Movimiento
+  cantidad   Int
+  destinoId  Int?
+  motivo     String?
+  createdAt  DateTime  @default(now())
+}
+
+enum Movimiento { ENTRADA SALIDA AJUSTE TRANSFERENCIA }

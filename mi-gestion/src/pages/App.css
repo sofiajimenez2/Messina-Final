@@ -1,0 +1,26 @@
+/* Tailwind */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* === TOKENS DE UI reutilizables === */
+.bg-surface { @apply min-h-dvh w-full bg-surface; }
+
+.card {
+  @apply rounded-2xl border-2 border-borderc bg-white shadow-sm;
+}
+
+.input {
+  @apply rounded-xl border-2 border-borderc bg-white px-3 py-2 text-sm
+         text-textc placeholder:text-mutedc focus:outline-none
+         focus:ring-2 focus:ring-primary/30;
+}
+
+.btn-primary {
+  @apply inline-flex items-center gap-2 rounded-xl border-2 border-primary
+         bg-primary text-white px-3 py-2 text-sm hover:opacity-95;
+}
+
+.text-primary { @apply text-primary; }
+.border-token { @apply border-2 border-borderc; }
+.text-muted   { @apply text-mutedc; }
